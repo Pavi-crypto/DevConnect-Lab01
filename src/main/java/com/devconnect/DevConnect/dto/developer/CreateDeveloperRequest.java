@@ -2,6 +2,8 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 public class CreateDeveloperRequest {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -114,4 +116,15 @@ public class CreateDeveloperRequest {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
+    /** Skill names; unknown names are created. Null/absent = no skills. */
+    private List<@NotBlank @Size(max = 100) String> skills;
+
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public List<String> getSkills() { return skills; }
+    public void setSkills(List<String> skills) { this.skills = skills; }
 }

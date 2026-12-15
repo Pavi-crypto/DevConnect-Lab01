@@ -1,45 +1,26 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.*;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 public interface DeveloperService {
 
-    /*
-    Retrieves all the developer profiles
-     */
-    List<Developer> getAllDevelopers();
+    /** Retrieves all developer profiles (summaries). */
+    List<DeveloperSummaryResponse> getAllDevelopers();
 
-    /*
-    Retrieves a developer profile by ID
-     */
-    Optional<DeveloperResponse> getDeveloperById(Long id);
+    /** Retrieves one developer; throws ResourceNotFoundException (404) if unknown. */
+    DeveloperResponse getDeveloperById(Long id);
 
-    /*
-    Search developers by skill(Case-Sensitive)
-     */
-    List<Developer> getDeveloperBySkill(String skill);
+    /** Search developers by skill (case-insensitive). */
+    List<DeveloperSummaryResponse> getDeveloperBySkill(String skill);
 
-    /*
-    Create a new Developer Profile
-     */
-    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
+    /** Creates a developer; throws DuplicateResourceException (409) on duplicate email/phone. */
+    DeveloperResponse createDeveloper(CreateDeveloperRequest request);
 
-    /*
-    Update the complete Developer Profile
-     */
-    Developer replaceDeveloper(Long id, Developer developer);
+    /** Full replacement (PUT). */
+    DeveloperResponse replaceDeveloper(Long id, ReplaceDeveloperRequest request);
 
-    /*
-    Partially update a developer profile
-     */
-    Developer updateDeveloper(Long id, Map<String, Object> updates);
-
-
-
+    /** Partial update (PATCH): null fields are left unchanged. */
+    DeveloperResponse updateDeveloper(Long id, PatchDeveloperRequest request);
 }

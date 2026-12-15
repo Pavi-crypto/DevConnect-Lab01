@@ -46,16 +46,8 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
      */
     Optional<Developer> findByPhoneNumber(String phoneNumber);
 
-    /**
-     * Derived query : SELECT * FROM developers WHERE email = ? OR phone_number = ?
-     * Spring parses: findBy → WHERE, Email → phone_number column
-     * @param phoneNumber -> Email used to search for a developer
-     * @return Optional<Developer>
-     */
-    Optional<Developer> findByEmailORPhoneNumber(String email, String phoneNumber);
 
-
-    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s) = LOWER(:skill)")
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
 
 
