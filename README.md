@@ -32,3 +32,32 @@ Status codes: 200/201 success; 400 validation, malformed body or missing paramet
 ## Model notes
 - `Project.memberIds` was removed: it mapped a second table to the name `project_members`, which clashes with the `ProjectMember` entity. Membership is available through `members`.
 - Project skills are stored in the existing `Project.skills` string collection and searched case-insensitively.
+
+## Request / response fields
+
+| DTO | Fields |
+|---|---|
+| Create developer (POST) | name, email, phoneNumber (+<country>-<number>), bio, yearsOfExperience (0-60), githubUrl, linkedInUrl, city, skills[] (names) |
+| Full update developer (PUT) | same fields as create; omitted optional fields are cleared |
+| Partial update developer (PATCH) | any subset of the create fields; omitted or `null` = unchanged |
+| Developer response (single) | id, name, email, phoneNumber, bio, city, yearsOfExperience, githubUrl, linkedInUrl, skills[], createdAt, updatedAt |
+| Developer summary (list/search) | id, name, email, yearsOfExperience, skills[] |
+| Create project (POST) | title, description, gitHubUrl, ownerId, skills[] |
+| Full update project (PUT) | title, description, gitHubUrl, skills[] (owner cannot change) |
+| Partial update project (PATCH) | any subset of: title, description, gitHubUrl, skills[]; omitted or `null` = unchanged |
+| Project response (single) | id, title, description, gitHubUrl, ownerId, ownerName, skills[], memberCount, createdAt |
+| Project summary (list/search/by developer) | id, title, ownerId, skills[] |
+| Error body | timestamp, status, error, message, details[] |
+
+IDs and timestamps are never accepted from the client.
+
+## Checks performed
+Run against PostgreSQL 17 (database `devconnectc / user devconnect_c`) and covered by `./mvnw test`. Full list: [CHECKLIST.md](CHECKLIST.md). Postman collection: `postman/DevConnect-C.postman_collection.json`.
+- Create and retrieve a developer and a project; list records.
+- Full update (PUT) and partial update (PATCH); untouched fields stay unchanged and an explicit `null` is ignored.
+- Skill search with a matching and a non-matching skill (developers and projects); projects by developer ID.
+- Unknown IDs return 404; duplicate email/phone (developers) and duplicate title for the same owner (projects) return 409; invalid bodies return 400.
+- Data is persisted in PostgreSQL and survives an application restart.
+
+## Incomplete work
+None. All required endpoints, DTOs, service logic and repository queries are implemented. Bean Validation and a global exception handler were added although the lab lists them as optional; pagination and authentication are not implemented (out of scope).
